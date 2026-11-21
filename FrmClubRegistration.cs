@@ -5,7 +5,7 @@ namespace ClubRegistration
 {
     public partial class FrmClubRegistration : Form
     {
-        public static ClubRegistrationQuery crq = new ClubRegistrationQuery();
+        public ClubRegistrationQuery crq = new ClubRegistrationQuery();
 
         private string FirstName, MiddleName, LastName, Gender, Program;
         private int Age, ID, Count;
@@ -16,16 +16,16 @@ namespace ClubRegistration
             InitializeComponent();
         }
 
-        public int Age(string age)
+        public int getAge(string age)
         {
             if (Regex.IsMatch(age, @"^[0-9]{1,3}$"))
             {
-                _Age = Int32.Parse(age);
+                Age = Int32.Parse(age);
             }
 
             else throw new FormatException();
 
-            return _Age;
+            return Age;
         }
 
         private void frmRegistration_Load(object sender, EventArgs e)
@@ -63,6 +63,12 @@ namespace ClubRegistration
         {
             crq.DisplayList();
             dataGridView1.DataSource = crq.bindingSource;
+
+            try
+            {
+                dataGridView1.Columns["ID"].Visible = false;
+            }
+            catch (Exception ex) { }
         }
 
         private int registrationID()
@@ -74,7 +80,7 @@ namespace ClubRegistration
                 {
                     if (row.Cells[0].Value != null)
                     {
-                        int value = Convert.ToInt32(row.["ID"].Value);
+                        int value = Convert.ToInt32(row.Cells["ID"].Value);
                         if (value > highest)
                         {
                             highest = value;
@@ -89,7 +95,7 @@ namespace ClubRegistration
             return highest + 1;
         }
 
-        private void btnRegister_Click(object sender, EventArgs e)
+        private void btnRegister_Click_1(object sender, EventArgs e)
         {
             bool valid = true;
 
@@ -99,22 +105,21 @@ namespace ClubRegistration
                     txtStudentNo.Text == "" || txtAge.Text == "")
                     throw new ArgumentNullException();
 
-                string outtext = "  -- Student Information --  \n\n";
+                ID = registrationID();
+                StudentId = long.Parse(txtStudentNo.Text);
+                FirstName = txtFirstName.Text;
+                MiddleName = txtMiddleInitial.Text;
+                LastName = txtLastName.Text;
+                Age = getAge(txtAge.Text);
+                Gender = cbGender.SelectedItem.ToString();
+                Program = cbPrograms.SelectedItem.ToString();
 
-                outtext += "Student Number: " + txtStudentNo.Text + "\n";
-                outtext += "Full Name: " + FullName(txtLastName.Text, txtFirstName.Text, txtMiddleInitial.Text) + "\n";
-                outtext += "Program: " + cbPrograms.Text + "\n";
-                outtext += "Age: " + Age(txtAge.Text).ToString() + "\n";
-
-                string docPath =
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-
-                using (StreamWriter outputFile = new StreamWriter(Path.Combine(docPath,
-                string.Concat(txtStudentNo.Text, ".txt"))))
+                if (crq.RegisterStudent(ID, StudentId, FirstName, MiddleName, LastName, Age, Gender, Program))
                 {
                     MessageBox.Show("Registry File Created for Student: " + txtStudentNo.Text, "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    outputFile.WriteLine(outtext);
+                    refreshListOfClubMembers();
                 }
+                else MessageBox.Show("Registry File Creation Failed for Student: " + txtStudentNo.Text, "Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
 
@@ -130,15 +135,9 @@ namespace ClubRegistration
             }
         }
 
-        private void btnRegister_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             refreshListOfClubMembers();
-            Count++;
         }
     }
 }

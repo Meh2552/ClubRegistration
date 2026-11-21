@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ClubRegistration
 {
-    internal class ClubRegistrationQuery
+    public class ClubRegistrationQuery
     {
         private SqlConnection sqlConnect;
         private SqlCommand sqlCommand;
@@ -33,7 +33,7 @@ namespace ClubRegistration
             bindingSource = new BindingSource();
         }
 
-        string viewClubMembers = "SELECT id, StudentId, FirstName, MiddleName, LastName, Age, Gender, Program";
+        string viewClubMembers = "SELECT id, StudentId, FirstName, MiddleName, LastName, Age, Gender, Program FROM ClubMembers";
         public bool DisplayList()
         {
             bool output = false;
@@ -75,6 +75,28 @@ namespace ClubRegistration
                 return true;
             }
 
+            catch (Exception ex) { return false; }
+        }
+
+        public bool UpdateStudent(int ID, long StudentID, string FirstName, string MiddleName, string LastName, int Age, string Gender, string Program)
+        {
+            try
+            {
+                sqlCommand = new SqlCommand("UPDATE ClubMembers SET StudentID=@StudentID, FirstName=@FirstName, " +
+                    "MiddleName=@MiddleName, LastName=@LastName, Age=@Age, Gender=@Gender, Program=@Program WHERE ID=@ID", sqlConnect);
+                sqlCommand.Parameters.Add("@ID", SqlDbType.Int).Value = ID;
+                sqlCommand.Parameters.Add("@StudentID", SqlDbType.BigInt).Value = StudentID;
+                sqlCommand.Parameters.Add("@FirstName", SqlDbType.VarChar).Value = FirstName;
+                sqlCommand.Parameters.Add("@MiddleName", SqlDbType.VarChar).Value = MiddleName;
+                sqlCommand.Parameters.Add("@LastName", SqlDbType.VarChar).Value = LastName;
+                sqlCommand.Parameters.Add("@Age", SqlDbType.Int).Value = Age;
+                sqlCommand.Parameters.Add("@Gender", SqlDbType.VarChar).Value = Gender;
+                sqlCommand.Parameters.Add("@Program", SqlDbType.VarChar).Value = Program;
+                sqlConnect.Open();
+                sqlCommand.ExecuteNonQuery();
+                sqlConnect.Close();
+                return true;
+            }
             catch (Exception ex) { return false; }
         }
     }

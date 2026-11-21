@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             lbStudentNo = new Label();
-            txtStudentNo = new TextBox();
             txtLastName = new TextBox();
             lbLastName = new Label();
             txtAge = new TextBox();
@@ -45,6 +44,7 @@
             btnRegister = new Button();
             cbGender = new ComboBox();
             lbGender = new Label();
+            cbStudentNo = new ComboBox();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
@@ -58,14 +58,6 @@
             lbStudentNo.Size = new Size(106, 25);
             lbStudentNo.TabIndex = 0;
             lbStudentNo.Text = "Student No";
-            // 
-            // txtStudentNo
-            // 
-            txtStudentNo.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            txtStudentNo.Location = new Point(178, 132);
-            txtStudentNo.Name = "txtStudentNo";
-            txtStudentNo.Size = new Size(317, 25);
-            txtStudentNo.TabIndex = 1;
             // 
             // txtLastName
             // 
@@ -218,12 +210,23 @@
             lbGender.TabIndex = 18;
             lbGender.Text = "Gender";
             // 
+            // cbStudentNo
+            // 
+            cbStudentNo.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbStudentNo.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cbStudentNo.FormattingEnabled = true;
+            cbStudentNo.Location = new Point(178, 132);
+            cbStudentNo.Name = "cbStudentNo";
+            cbStudentNo.Size = new Size(317, 25);
+            cbStudentNo.TabIndex = 20;
+            // 
             // FrmUpdateMember
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(64, 64, 64);
             ClientSize = new Size(560, 541);
+            Controls.Add(cbStudentNo);
             Controls.Add(cbGender);
             Controls.Add(lbGender);
             Controls.Add(btnRegister);
@@ -238,7 +241,6 @@
             Controls.Add(lbAge);
             Controls.Add(txtLastName);
             Controls.Add(lbLastName);
-            Controls.Add(txtStudentNo);
             Controls.Add(lbStudentNo);
             Font = new Font("Segoe UI", 9.75F);
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -254,7 +256,6 @@
         #endregion
 
         private Label lbStudentNo;
-        private TextBox txtStudentNo;
         private TextBox txtLastName;
         private Label lbLastName;
         private TextBox txtAge;
@@ -270,5 +271,6 @@
         private Button btnRegister;
         private ComboBox cbGender;
         private Label lbGender;
+        private ComboBox cbStudentNo;
     }
 }
