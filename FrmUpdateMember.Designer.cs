@@ -219,6 +219,7 @@
             cbStudentNo.Name = "cbStudentNo";
             cbStudentNo.Size = new Size(317, 25);
             cbStudentNo.TabIndex = 20;
+            cbStudentNo.SelectedIndexChanged += cbStudentNo_SelectedIndexChanged;
             // 
             // FrmUpdateMember
             // 

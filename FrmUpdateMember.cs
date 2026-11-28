@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.RegularExpressions;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
@@ -5,25 +6,25 @@ namespace ClubRegistration
 {
     public partial class FrmUpdateMember : Form
     {
-        public static FrmUpdateMember regi;
+        public ClubRegistrationQuery crq = new ClubRegistrationQuery();
 
-        private int _Age;
+        private int ID, Age;
 
         public FrmUpdateMember()
         {
             InitializeComponent();
         }
 
-        public int Age(string age)
+        public int getAge(string age)
         {
             if (Regex.IsMatch(age, @"^[0-9]{1,3}$"))
             {
-                _Age = Int32.Parse(age);
+                Age = Int32.Parse(age);
             }
 
             else throw new FormatException();
 
-            return _Age;
+            return Age;
         }
 
         private void frmRegistration_Load(object sender, EventArgs e)
@@ -37,9 +38,14 @@ namespace ClubRegistration
                 "BS in Tourism Management"
             };
 
-            for (int i = 0; i < 6; i++)
+            foreach (string program in ListOfProgram)
             {
-                cbPrograms.Items.Add(ListOfProgram[i].ToString());
+                cbPrograms.Items.Add(program);
+            }
+
+            foreach (string studentNo in crq.GetStudentNumbers())
+            {
+                cbStudentNo.Items.Add(studentNo);
             }
         }
 
@@ -60,6 +66,24 @@ namespace ClubRegistration
 
             try
             {
+                if (string.IsNullOrWhiteSpace(txtFirstName.Text) || string.IsNullOrWhiteSpace(txtLastName.Text) 
+                    || string.IsNullOrWhiteSpace(txtAge.Text) || cbGender.SelectedIndex == -1 || cbPrograms.SelectedIndex == -1 
+                    || cbStudentNo.SelectedIndex == -1)
+                {
+                    valid = false;
+                    throw new ArgumentNullException("Please fill in all required fields.");
+                }
+
+                crq.UpdateStudent(
+                    ID,
+                    Convert.ToInt64(cbStudentNo.SelectedItem),
+                    txtFirstName.Text,
+                    txtMiddleInitial.Text,
+                    txtLastName.Text,
+                    getAge(txtAge.Text),
+                    cbGender.SelectedItem.ToString(),
+                    cbPrograms.SelectedItem.ToString()
+                );
             }
 
 
@@ -75,9 +99,30 @@ namespace ClubRegistration
             }
         }
 
-        private void btnRecords_Click(object sender, EventArgs e)
+        private void cbStudentNo_SelectedIndexChanged(object sender, EventArgs e)
         {
+            try
+            {
+                long studentNo = cbStudentNo.SelectedItem != null ? long.Parse(cbStudentNo.SelectedItem.ToString()) : -1;
+                DataTable dataTable = crq.GetStudentById(studentNo);
 
+                if (dataTable.Rows.Count > 0)
+                {
+                    DataRow row = dataTable.Rows[0];
+                    txtFirstName.Text = row["FirstName"].ToString();
+                    txtMiddleInitial.Text = row["MiddleName"].ToString();
+                    txtLastName.Text = row["LastName"].ToString();
+                    cbGender.SelectedItem = row["Gender"].ToString();
+                    cbPrograms.SelectedItem = row["Program"].ToString();
+                    txtAge.Text = row["Age"].ToString();
+                    this.ID = Convert.ToInt32(row["ID"]);
+                }
+            }
+
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error: " + ex.Message, "Invalid input, please try again.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

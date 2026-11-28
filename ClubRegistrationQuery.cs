@@ -99,5 +99,42 @@ namespace ClubRegistration
             }
             catch (Exception ex) { return false; }
         }
+
+        public List<string> GetStudentNumbers()
+        {
+            var studentNumbers = new List<string>();
+            try
+            {
+                sqlCommand = new SqlCommand("SELECT StudentId FROM ClubMembers", sqlConnect);
+                sqlConnect.Open();
+                sqlReader = sqlCommand.ExecuteReader();
+                while (sqlReader.Read())
+                {
+                    studentNumbers.Add(sqlReader["StudentId"].ToString());
+                }
+                sqlReader.Close();
+                sqlConnect.Close();
+            }
+            catch (Exception ex)
+            {
+            }
+            return studentNumbers;
+        }
+
+        public DataTable GetStudentById(long studentId)
+        {
+            DataTable studentData = new DataTable();
+            try
+            {
+                sqlCommand = new SqlCommand("SELECT * FROM ClubMembers WHERE StudentId=@StudentId", sqlConnect);
+                sqlCommand.Parameters.Add("@StudentId", SqlDbType.BigInt).Value = studentId;
+                sqlAdapter = new SqlDataAdapter(sqlCommand);
+                sqlAdapter.Fill(studentData);
+            }
+            catch (Exception ex)
+            {
+            }
+            return studentData;
+        }
     }
 }

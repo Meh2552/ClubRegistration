@@ -139,5 +139,11 @@ namespace ClubRegistration
         {
             refreshListOfClubMembers();
         }
+
+        private void btnUpdate_Click(object sender, EventArgs e)
+        {
+            FrmUpdateMember updateMemberForm = new FrmUpdateMember();
+            updateMemberForm.ShowDialog();
+        }
     }
 }
